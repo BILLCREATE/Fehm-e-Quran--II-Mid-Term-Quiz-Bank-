@@ -719,7 +719,21 @@ const rawQuestions = [
   { q: "وَاْاتُوا کا ترجمہ کیا ہے؟", opts: ["لے لو","دو / ادا کرو","رکھ لو","چھپا لو"], ans: 1 },
   { q: "تُشۡتُّونَ کا مفہوم کیا ہے؟", opts: ["تم چھوڑ دیے جاؤ گے","تم جمع کیے جاؤ گے","تم بھاگ جاؤ گے","تم سو جاؤ گے"], ans: 1 },
 ];
-
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "index.html",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
+    }
+  ]
+}
 let questions = [...rawQuestions];
 let answers = {};
 let revealed = {};
