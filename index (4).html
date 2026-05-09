@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فہم القرآن - مڈ ٹرم کوئز بنک</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --gold-dark: #8a6a1f;
+    --deep: #0d1b2a;
+    --deep2: #122235;
+    --deep3: #1a3050;
+    --card: #162740;
+    --card2: #1e3555;
+    --text: #f0e6cc;
+    --text-muted: #a89870;
+    --green: #4caf7d;
+    --red: #e05c5c;
+    --correct: #1a4a30;
+    --wrong: #4a1a1a;
+    --border: rgba(201,168,76,0.2);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Nastaliq Urdu', 'Amiri', serif;
+    background: var(--deep);
+    color: var(--text);
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  /* Decorative background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(12,60,100,0.3) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 16px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 40px 20px 30px;
+    position: relative;
+  }
+
+  .header-ornament {
+    font-size: 2rem;
+    color: var(--gold);
+    letter-spacing: 8px;
+    opacity: 0.7;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .main-title {
+    font-family: 'Amiri', serif;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    color: var(--gold);
+    text-shadow: 0 2px 20px rgba(201,168,76,0.4);
+    line-height: 1.3;
+    font-weight: 700;
+  }
+
+  .sub-title {
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .divider {
+    margin: 18px auto;
+    width: 200px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 24px;
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--gold);
+    display: block;
+    font-family: 'Amiri', serif;
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .btn {
+    padding: 10px 22px;
+    border-radius: 8px;
+    border: 1px solid var(--gold-dark);
+    background: var(--card2);
+    color: var(--gold-light);
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover { background: var(--deep3); border-color: var(--gold); }
+
+  .btn.primary {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: var(--deep);
+    font-weight: 700;
+    border: none;
+  }
+
+  .btn.primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  /* Search */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 24px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 12px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1rem;
+    direction: rtl;
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  .search-input::placeholder { color: var(--text-muted); }
+
+  /* MCQ Card */
+  .mcq-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    transition: all 0.3s;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .mcq-card:hover { border-color: rgba(201,168,76,0.4); }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .q-num {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: var(--deep);
+    font-weight: 700;
+    font-size: 0.9rem;
+    border-radius: 8px;
+    padding: 4px 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-family: 'Amiri', serif;
+  }
+
+  .q-text {
+    font-size: 1.1rem;
+    color: var(--text);
+    line-height: 1.7;
+    font-family: 'Amiri', serif;
+  }
+
+  .arabic-text {
+    font-family: 'Amiri', serif;
+    font-size: 1.25rem;
+    color: var(--gold-light);
+    line-height: 1.8;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  @media (max-width: 500px) {
+    .options { grid-template-columns: 1fr; }
+  }
+
+  .option {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card2);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: right;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .option:hover:not(.disabled) {
+    border-color: var(--gold);
+    background: var(--deep3);
+  }
+
+  .option .opt-label {
+    background: var(--deep3);
+    color: var(--gold);
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: monospace;
+  }
+
+  .option.correct {
+    background: var(--correct);
+    border-color: var(--green);
+    color: #7fffb3;
+  }
+
+  .option.correct .opt-label { background: var(--green); color: var(--deep); }
+
+  .option.wrong {
+    background: var(--wrong);
+    border-color: var(--red);
+    color: #ffaaaa;
+  }
+
+  .option.wrong .opt-label { background: var(--red); color: white; }
+
+  .option.disabled { cursor: default; }
+
+  .option.show-answer {
+    background: var(--correct);
+    border-color: var(--green);
+    color: #7fffb3;
+  }
+
+  .reveal-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 8px;
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--text-muted);
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .reveal-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Result badge */
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin-top: 10px;
+  }
+
+  .result-badge.correct-badge { background: var(--correct); color: #7fffb3; border: 1px solid var(--green); }
+  .result-badge.wrong-badge { background: var(--wrong); color: #ffaaaa; border: 1px solid var(--red); }
+
+  /* Score panel */
+  .score-panel {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card);
+    border: 1px solid var(--gold-dark);
+    border-radius: 14px;
+    padding: 12px 28px;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    z-index: 100;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+    direction: rtl;
+  }
+
+  .score-item { text-align: center; }
+  .score-num { font-size: 1.3rem; font-weight: 700; font-family: 'Amiri', serif; }
+  .score-num.c { color: var(--green); }
+  .score-num.w { color: var(--red); }
+  .score-num.t { color: var(--gold); }
+  .score-lbl { font-size: 0.75rem; color: var(--text-muted); }
+
+  /* No results */
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 30px 20px 100px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  footer a {
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  footer a:hover { text-decoration: underline; }
+
+  .powered {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.9rem;
+  }
+
+  .powered-badge {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: var(--deep);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-family: sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    background: var(--card);
+    border-radius: 8px;
+    height: 6px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    border-radius: 8px;
+    transition: width 0.4s ease;
+  }
+
+  /* Mode toggle */
+  .mode-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .mode-btn {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .mode-btn.active {
+    background: var(--deep3);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 24px 0;
+    flex-wrap: wrap;
+  }
+
+  .page-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card2);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: 'Amiri', serif;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+  }
+
+  .page-btn:hover, .page-btn.active {
+    background: var(--deep3);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .results-summary {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 20px;
+    display: none;
+  }
+
+  .results-summary.show { display: block; }
+
+  .final-score {
+    font-size: 3rem;
+    font-family: 'Amiri', serif;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .final-label { color: var(--text-muted); font-size: 1rem; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <span class="header-ornament">✦ ✦ ✦</span>
+    <h1 class="main-title">فہم القرآن</h1>
+    <p class="sub-title">مڈ ٹرم کوئز بنک — حصہ دوم</p>
+    <div class="divider"></div>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-num" id="totalCount">140</span>
+      <span class="stat-label">کل سوالات</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" id="answeredCount" style="color:#7fffb3">0</span>
+      <span class="stat-label">جوابات دیے</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" id="correctCount" style="color:#4caf7d">0</span>
+      <span class="stat-label">درست</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" id="wrongCount" style="color:#e05c5c">0</span>
+      <span class="stat-label">غلط</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn primary" onclick="resetAll()">🔄 دوبارہ شروع کریں</button>
+    <button class="btn" onclick="revealAll()">👁️ تمام جوابات دکھائیں</button>
+    <button class="btn" onclick="shuffleQuestions()">🔀 ترتیب بدلیں</button>
+  </div>
+
+  <div class="mode-wrap">
+    <button class="mode-btn active" onclick="setMode('all')" id="modeAll">تمام سوالات</button>
+    <button class="mode-btn" onclick="setMode('unanswered')" id="modeUnanswered">بغیر جواب</button>
+    <button class="mode-btn" onclick="setMode('wrong')" id="modeWrong">غلط جوابات</button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 سوال تلاش کریں..." oninput="filterQuestions()">
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+  </div>
+
+  <div class="results-summary" id="resultsSummary">
+    <div class="final-score" id="finalScore">0/0</div>
+    <div class="final-label">آپ کا نتیجہ</div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <div class="no-results" id="noResults" style="display:none">
+    کوئی سوال نہیں ملا 🔍
+  </div>
+
+</div>
+
+<footer>
+  <div>فہم القرآن — مڈ ٹرم کوئز بنک</div>
+  <div class="powered">
+    <span>Powered By</span>
+    <a href="http://binnovate.vercel.app/" target="_blank" class="powered-badge">⚡ Binnovate</a>
+  </div>
+</footer>
+
+<div class="score-panel" id="scorePanel" style="display:none">
+  <div class="score-item">
+    <div class="score-num t" id="spTotal">0</div>
+    <div class="score-lbl">جوابات</div>
+  </div>
+  <div class="score-item">
+    <div class="score-num c" id="spCorrect">0</div>
+    <div class="score-lbl">درست ✓</div>
+  </div>
+  <div class="score-item">
+    <div class="score-num w" id="spWrong">0</div>
+    <div class="score-lbl">غلط ✗</div>
+  </div>
+  <button class="btn" onclick="document.getElementById('scorePanel').style.display='none'" style="padding:6px 12px;font-size:0.8rem">✕</button>
+</div>
+
+<script>
+const rawQuestions = [
+  { q: "يَشَاءُ اللّٰهُ مَا فَعَّالٌ کا مفہوم کیا ہے؟", opts: ["اللہ ہر چیز کو دیکھتا ہے","اللہ جو چاہتا ہے کرتا ہے","اللہ صرف انہیں کو پیدا کرتا ہے","اللہ صرف زمین کا مالک ہے"], ans: 1 },
+  { q: "يُنۢبِتُ لَكُم بِهِ الزَّرۡعَ کا ترجمہ کیا ہے؟", opts: ["وہ تمہیں رزق دیتی ہے","وہ تمہارے لیے کھیتی اگاتا ہے","وہ تمہیں نیند دیتا ہے","وہ تمہیں ہدایت دیتا ہے"], ans: 1 },
+  { q: "ٱلنَّخِيلِ کا مطلب کیا ہے؟", opts: ["انگور","زیتون","کھجور کے درخت","فصل"], ans: 2 },
+  { q: "زَيتُونٌ کا ترجمہ ہے؟", opts: ["انگور","زیتون","کھجور","گھاس"], ans: 1 },
+  { q: "وَسَخَّرَ لَكُمُ ٱلنَّهَارَ وَٱلَّيلَ کا مفہوم کیا ہے؟", opts: ["رات اور دن پیدا کی","رات اور دن کو تمہارے تابع کیا","رات کو ختم کیا","دن کو روشن کیا"], ans: 1 },
+  { q: "ٱلنُّجُومُ کا مطلب ہے؟", opts: ["سورج","چاند","ستارے","دل"], ans: 2 },
+  { q: "عَدۡل کا ترجمہ کیا ہے؟", opts: ["ظلم","انصاف","نیکی","صبر"], ans: 1 },
+  { q: "إِحۡسَان کا مطلب کیا ہے؟", opts: ["برائی","نیکی / بھلائی","سزا","ظلم"], ans: 1 },
+  { q: "شِفَآءٌ کا ترجمہ کیا ہے؟", opts: ["بیماری","دوا","شفا","درد"], ans: 2 },
+  { q: "ٱلۡبُطُون کا مطلب کیا ہے؟", opts: ["دل","آنکھیں","پیٹ","ہاتھ"], ans: 2 },
+  { q: "يَخۡرُجُ مِنۢ بُطُونِهَا شَرَابٌ کا مفہوم کیا ہے؟", opts: ["زمین سے دودھ نکلتا ہے","جانوروں سے دودھ نکلتا ہے","پیٹ کے بیچ سے شہد کی مکھی سے نکلتا ہے","خون سے نکلتا ہے"], ans: 2 },
+  { q: "يَلۡعَبُونَ کا مطلب ہے؟", opts: ["وہ کھیلتے ہیں","وہ عبادت کرتے ہیں","وہ سوتے ہیں","وہ کھاتے ہیں"], ans: 0 },
+  { q: "يَمۡلِكُ کا ترجمہ کیا ہے؟", opts: ["وہ دیکھتا ہے","وہ دیتا ہے","وہ مالک ہے","وہ سنتا ہے"], ans: 2 },
+  { q: "سَمۡع کا مطلب ہے؟", opts: ["دیکھنا","سماعت / سننا","بولنا","چلنا"], ans: 1 },
+  { q: "أَبۡصَارٌ کا ترجمہ کیا ہے؟", opts: ["دل","ہاتھ","آنکھیں / بصارت","زبان"], ans: 2 },
+  { q: "أَفۡـِٔدَةٌ کا مطلب کیا ہے؟", opts: ["ہاتھ","دل","آنکھیں","پیر"], ans: 1 },
+  { q: "تَشۡكُرُونَ کا ترجمہ کیا ہے؟", opts: ["تم شکر کرتے ہو","تم کھاتے ہو","تم سوتے ہو","تم بھاگتے ہو"], ans: 0 },
+  { q: "يَنۡهَىٰ عَنِ ٱلۡفَحۡشَآءِ وَٱلۡمُنكَرِ کا مفہوم کیا ہے؟", opts: ["نیکی کا حکم دیتا ہے","برائی سے روکتا ہے","رزق دیتا ہے","ہدایت دیتا ہے"], ans: 1 },
+  { q: "بَغۡى کا مطلب ہے؟", opts: ["انصاف","نیکی","ظلم / سرکشی","صبر"], ans: 2 },
+  { q: "لَعَلَّكُمۡ تَذَكَّرُونَ کا ترجمہ کیا ہے؟", opts: ["تاکہ تم کامیاب ہو","تاکہ تم سوچو","تاکہ تم نصیحت حاصل کرو","تاکہ تم جیتو"], ans: 2 },
+  { q: "مَا لَهُم مِّن دُونِهِۦ مِن وَلِيٍّ کا مفہوم کیا ہے؟", opts: ["ان کے بہت سے مددگار ہیں","اللہ کے سوا ان کا کوئی مددگار نہیں","وہ خود اپنے مددگار ہیں","ان کے تو سہارے ہیں"], ans: 1 },
+  { q: "غَدَوٰةٌ کا ترجمہ ہے؟", opts: ["شام","رات","صبح","دوپہر"], ans: 2 },
+  { q: "عَشِيٌّ کا مطلب کیا ہے؟", opts: ["صبح","شام","دوپہر","رات"], ans: 1 },
+  { q: "يُرِيدُونَ کا ترجمہ کیا ہے؟", opts: ["وہ سوتے ہیں","وہ چاہتے ہیں","وہ بھاگتے ہیں","وہ کھاتے ہیں"], ans: 1 },
+  { q: "أُوْلَٰٓئِكَ يَدۡخُلُونَ ٱلۡجَنَّةَ کا مفہوم کیا ہے؟", opts: ["وہ دنیا میں رہتے ہیں","وہ جنت میں داخل ہوں گے","وہ زمین کے مالک ہیں","وہ سفر کرتے ہیں"], ans: 1 },
+  { q: "شَعَآئِرُ کا مطلب ہے؟", opts: ["کتاب","نشانیاں / علامات","لوگ","راستے"], ans: 1 },
+  { q: "تَقۡوَىٰ کا ترجمہ کیا ہے؟", opts: ["علم","عبادت","پرہیزگاری","صبر"], ans: 2 },
+  { q: "قُلُوب کا مطلب کیا ہے؟", opts: ["ہاتھ","آنکھیں","دل","کان"], ans: 2 },
+  { q: "يُدَافِعُ کا ترجمہ کیا ہے؟", opts: ["وہ سوتا ہے","وہ دفاع ہے","وہ کھاتا ہے","وہ بھاگتا ہے"], ans: 1 },
+  { q: "خَوَّان کا مطلب ہے؟", opts: ["سچا","بہادر","خیانت کرنے والا","نیک"], ans: 2 },
+  { q: "يَسِيرُونَ فِي ٱلۡأَرۡضِ کا مفہوم کیا ہے؟", opts: ["وہ کھاتے ہیں","وہ زمین میں پھرتے ہیں","وہ زمین میں سفر کرتے ہیں","وہ زمین بناتے ہیں"], ans: 2 },
+  { q: "ءَاذَان کا مطلب کیا ہے؟", opts: ["آنکھیں","دل","کان","ہاتھ"], ans: 2 },
+  { q: "غَوۡل کا ترجمہ کیا ہے؟", opts: ["اچھی بات","سچی بات","فضول بات","اہم بات"], ans: 2 },
+  { q: "بَنُونَ کا مطلب کیا ہے؟", opts: ["بیٹیاں","بیٹے / اولاد","والدین","دوست"], ans: 1 },
+  { q: "مَتَاعُ ٱلدُّنۡيَآ کا مفہوم کیا ہے؟", opts: ["ہمیشہ رہنے والی نعمت","دنیا کا عارضی فائدہ","آخرت کی کامیابی","خوشی"], ans: 1 },
+  { q: "ٱلۡبَاقِيَةُ کا مطلب ہے؟", opts: ["ختم ہونے والا","ہمیشہ رہنے والا","کمزور","عارضی"], ans: 1 },
+  { q: "مُفۡسِدُونَ کا ترجمہ کیا ہے؟", opts: ["اصلاح","نیکی","فساد / بگاڑ","علم"], ans: 2 },
+  { q: "عُلُوِّ کا مطلب کیا ہے؟", opts: ["خاکساری","تکبر / سرکشی","صبر","نیکی"], ans: 1 },
+  { q: "يُجَاهِدُ کا ترجمہ کیا ہے؟", opts: ["وہ سوتا ہے","وہ کھاتا ہے","وہ جہاد / کوشش کرتا ہے","وہ بھاگتا ہے"], ans: 2 },
+  { q: "إِنَّ ٱللَّهَ غَنِيٌّ عَنِ ٱلۡعَٰلَمِينَ کا مفہوم کیا ہے؟", opts: ["اللہ محتاج ہے","اللہ دنیا کا محتاج ہے","اللہ تمام جہانوں سے بے نیاز ہے","اللہ صرف انہیں کا محتاج ہے"], ans: 2 },
+  { q: "فَاسِقٌ کا ترجمہ کیا ہے؟", opts: ["نیکوکار","گناہگار / فاسق","مومن","سردار"], ans: 1 },
+  { q: "سُبُل کا مطلب کیا ہے؟", opts: ["راستے / طریق","بیماری","دھوکہ","موت"], ans: 0 },
+  { q: "مُحۡسِنِينَ سے کیا مراد ہے؟", opts: ["مشرک","منافقین","نیکوکار / بھلائی کرنے والے","کافر"], ans: 2 },
+  { q: "غُرُور کا ترجمہ کیا ہے؟", opts: ["روشن","تخت","روشن","دھوکہ / فریب"], ans: 3 },
+  { q: "خِيَرَةٌ کا مطلب کیا ہے؟", opts: ["معاملہ / اختیار","امانت","عذاب","نصیحت"], ans: 0 },
+  { q: "مُبَارَكٌ کا ترجمہ کیا ہے؟", opts: ["واضح جادو","بابرکت","گمراہی","خوف"], ans: 1 },
+  { q: "ضَرَبۡنَا کا مطلب کیا ہے؟", opts: ["اس نے مارا","ہم نے مارا","ہم نے بیان کی / ہم نے مثال دی","اس نے فیصلہ کیا"], ans: 2 },
+  { q: "يُحَدُّ کا ترجمہ کیا ہے؟", opts: ["وہ کہتا ہے","وہ امید رکھتا ہے","وہ قبضہ کرتا ہے","وہ انکار کرتا ہے"], ans: 3 },
+  { q: "لَنُدۡخِلَنَّ کا مطلب کیا ہے؟", opts: ["ہم یقیناً داخل کریں گے","وہ بدلہ دیتا ہے","وہ یقین رکھتے ہیں","وہ آئی ہے"], ans: 0 },
+  { q: "تَذَكَّرُونَ کا ترجمہ کیا ہے؟", opts: ["وہ غور و فکر کرتے ہیں","وہ نصیحت پکڑتے ہیں","وہ قیام کرتا ہے","وہ عذاب دیتا ہے"], ans: 1 },
+  { q: "حَسَنَةً أُسۡوَةٌ کا مطلب کیا ہے؟", opts: ["واضح دلیل","سخت عذاب","بہترین نمونہ","کتاب مبارک"], ans: 2 },
+  { q: "أُوْلُواْ ٱلۡأَلۡبَٰبِ کا ترجمہ کیا ہے؟", opts: ["عقل والے لوگ","ایمان والے لوگ","مشرک مرد اور عورتیں","قیامت والے لوگ"], ans: 0 },
+  { q: "لِيَتَدَبَّرُوٓاْ ءَايَٰتِهِۦ کا ترجمہ کیا ہے؟", opts: ["تاکہ یاد کریں اقامت کو","تاکہ اسے ذکر دیں","تاکہ وہ ہدایت پائیں","تاکہ وہ اس کی آیات پر غور کریں"], ans: 3 },
+  { q: "لَهُۥ کس کے لیے استعمال ہوتا ہے؟ (بعید جمع)", opts: ["وہ (واحد)","وہ ایک (واحد)","یہ لوگ (جمع قریب)","ہم سب (جمع قریب)"], ans: 2 },
+  { q: "يَتَوَفَّىٰ کا مطلب کیا ہے؟", opts: ["وہ موت دیتا ہے / قبضہ کرتا ہے","وہ توبہ قبول کرتا ہے","وہ زندگی دیتا ہے","وہ عذاب دیتا ہے"], ans: 0 },
+  { q: "وَٱلَّذِينَ جَٰهَدُوا فِينَا لَنَهۡدِيَنَّهُمۡ سُبُلَنَا کا ترجمہ کیا ہے؟", opts: ["اور جن لوگوں نے ہمارے لیے جہد کی ہم یقیناً انہیں اپنے راستے دکھائیں گے","اور جو لوگ ایمان لائے ان کے لیے ہے","اللہ بے شک شک کرنے والوں کو پسند نہیں کرتا","اور اللہ توبہ قبول کرنے والا ہے"], ans: 0 },
+  { q: "يُوقِنُونَ کا مطلب کیا ہے؟", opts: ["وہ عمل کرتے ہیں","وہ یقین رکھتے ہیں","وہ نماز پڑھتے ہیں","وہ ڈرتے ہیں"], ans: 1 },
+  { q: "وَمَا وَعَدَنَا ٱللَّهُ وَرَسُولُهُۥ إِلَّا غُرُورٗا کا ترجمہ کیا ہے؟", opts: ["اللہ کا وعدہ سچا ہے","اللہ اور اس کے رسول کا وعدہ مومنوں کے لیے بہتر ہے","اللہ مومنوں کو معاف کر دے گا","اللہ اور اس کے رسول نے ہم سے محض دھوکے کا وعدہ کیا تھا"], ans: 3 },
+  { q: "حِيٖنٌ کا ترجمہ کیا ہے؟", opts: ["وقت / دوران","وہاں","کیوں","کہاں"], ans: 0 },
+  { q: "يَعۡصِي کا مطلب کیا ہے؟", opts: ["وہ اطاعت کرتا ہے","وہ فیصلہ کرتا ہے","وہ نافرمانی کرتا ہے","وہ مدد کرتا ہے"], ans: 2 },
+  { q: "وَلَا تُظۡلَمُ نَفۡسٌ شَيۡـًٔا کا مفہوم کیا ہے؟", opts: ["اس دن کسی پر ظلم نہیں ہوگا","اس دن سب کو سزا ملے گی","اس دن کوئی حساب نہیں ہوگا","اس دن سب آزاد ہوں گے"], ans: 0 },
+  { q: "إِنَّ ٱللَّهَ سَرِيعُ ٱلۡحِسَابِ کا ترجمہ کیا ہے؟", opts: ["بے شک اللہ معاف کرنے والا ہے","بے شک اللہ حساب لینے میں تیز ہے","بے شک اللہ دیر سے حساب لیتا ہے","بے شک اللہ حساب نہیں لیتا"], ans: 1 },
+  { q: "كَذَّاب کا مطلب کیا ہے؟", opts: ["سچا","جھوٹا","سخی","امیر"], ans: 1 },
+  { q: "مُسۡرِف کا مطلب کیا ہے؟", opts: ["صبر کرنے والا","حد سے بڑھنے والا","عبادت کرنے والا","علم والا"], ans: 1 },
+  { q: "عُذۡرَةٌ کا ترجمہ کیا ہے؟", opts: ["سزا","عذر","انعام","دعا"], ans: 1 },
+  { q: "لَعۡنَةٌ کا مطلب کیا ہے؟", opts: ["رحم","مغفرت","لعنت","ہدایت"], ans: 2 },
+  { q: "وَهُوَ عَلَىٰ كُلِّ شَيۡءٖ قَدِيرٞ کا مفہوم کیا ہے؟", opts: ["وہ کچھ نہیں کر سکتا","وہ ہر چیز پر قادر ہے","وہ صرف انہیں پر قادر ہے","وہ صرف زمین پر قادر ہے"], ans: 1 },
+  { q: "رِيَاحٌ کا مطلب کیا ہے؟", opts: ["بارش","ہوائیں","پہاڑ","درخت"], ans: 1 },
+  { q: "بَصَآئِرُ کا ترجمہ کیا ہے؟", opts: ["آنکھیں","بصیرتیں","روشنی","آوازیں"], ans: 1 },
+  { q: "مُجَٰهِدِينَ کا مطلب کیا ہے؟", opts: ["عبادت کرنے والے","جہاد کرنے والے","سونے والے","پڑھنے والے"], ans: 1 },
+  { q: "صَٰبِرِينَ کا ترجمہ کیا ہے؟", opts: ["جلدی کرنے والے","صبر کرنے والے","جھوٹ بولنے والے","ہنسنے والے"], ans: 1 },
+  { q: "صَٰدِقُونَ کا مطلب کیا ہے؟", opts: ["جھوٹے","سچے","کمزور","امیر"], ans: 1 },
+  { q: "أَصۡوَاتٌ کا ترجمہ کیا ہے؟", opts: ["بتیاں","آوازیں","فیصلے","خیالات"], ans: 1 },
+  { q: "نِسَآءٌ کا مطلب کیا ہے؟", opts: ["مرد","بچہ","عورتیں","قوم"], ans: 2 },
+  { q: "وَلَا تَلۡمِزُوٓاْ أَنفُسَكُمۡ کا مفہوم کیا ہے؟", opts: ["اپنے آپ کو اچھا سمجھو","ایک دوسرے پر عیب نہ لگاؤ","ایک دوسرے کی مدد کرو","ایک دوسرے کو سکھاؤ"], ans: 1 },
+  { q: "وَتَعَاوَنُواْ عَلَى ٱلۡبِرِّ وَٱلتَّقۡوَى کا مطلب کیا ہے؟", opts: ["اچھائی سے نہ پکارو","نیکی اور تقوی پر مددگار بنو","بدلو","تم دروازوں سے آؤ"], ans: 1 },
+  { q: "إِنَّمَا ٱلۡمُؤۡمِنُونَ کا مفہوم کیا ہے؟", opts: ["صرف کافر","صرف مومن","صرف امیر","صرف غریب"], ans: 1 },
+  { q: "يُوقِنُونَ کا مطلب کیا ہے؟", opts: ["شک کرتے ہیں","یقین رکھتے ہیں","بھول جاتے ہیں","ڈرتے ہیں"], ans: 1 },
+  { q: "وَلَنَبۡلُوَنَّكُم کا مطلب کیا ہے؟", opts: ["ہم تمہیں چھوڑ دیں گے","ہم تمہیں آزمائیں گے","ہم تمہیں سکھائیں گے","ہم تمہیں بلائیں گے"], ans: 1 },
+  { q: "صَدُّواْ عَن سَبِيلِ ٱللَّهِ کا مفہوم کیا ہے؟", opts: ["اللہ کے راستے پر چلنا","اللہ کے راستے سے روکنا","اللہ سے دعا کرتا","اللہ کو یاد کرتا"], ans: 1 },
+  { q: "فَتَعَٰلَى ٱللَّهُ ٱلۡمَلِكُ ٱلۡحَقُّ [المومنون: 116]کا ترجمہ کیا ہے؟", opts: ["پھر بلند ہوتو وہ اللہ جو سچ حق ہے","اللہ نے زمین کو بلند کیا","اللہ نے موسیٰ کو تخت بنایا","اللہ نے تخت کو بلند کیا"], ans: 0 },
+  { q: "وَنَجَّيۡنَا مُوسَىٰ وَمَن مَّعَهُۥ أَجۡمَعِينَ کا ترجمہ کیا ہے؟", opts: ["اور ہم نے موسیٰ اور ان کے تمام ساتھیوں کو نجات دے دی","ہم نے موسیٰ کو تخت دیا","ہم نے موسیٰ کو قوم پر حاکم بنایا","ہم نے موسیٰ کو سزا دی"], ans: 0 },
+  { q: "إِلَّا مَنۡ أَتَى ٱللَّهَ بِقَلۡبٖ سَلِيمٖ [الشعراء: 89] کا ترجمہ کیا ہے؟", opts: ["مگر وہ جو سلیم دل کے ساتھ اللہ کی بارگاہ میں حاضر ہو","سوائے اس کے جو اللہ کے تخت کے ساتھ آئے","سوائے اس کے جو اللہ کے قوم کے ساتھ آئے","سوائے اس کے جو اللہ کے ساتھ رن کے ساتھ آئے"], ans: 0 },
+  { q: "مِنۡ ءَايَٰتِهِۦ خَلۡقُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ وَٱخۡتِلَٰفُ أَلۡسِنَتِكُمۡ وَأَلۡوَٰنِكُمۡ [الروم: 22] کا ترجمہ کیا ہے؟", opts: ["اور اس کی نشانیوں میں سے آسمانوں اور زمینوں کی تخلیق اور تمہاری زبانوں اور رنگوں کا اختلاف بھی ہے","اور اس کی نشانیوں میں تخت اور قوم ہے","اور اس کی نشانیوں میں موسیٰ اور ہارون ہے","اور اس کی نشانیوں میں نجات اور غرق کرتا ہے"], ans: 0 },
+  { q: "سُلۡطَٰنٌ کا ترجمہ کیا ہے؟", opts: ["وزیر","صاف اختیار / سلطنت","قوم","تخت"], ans: 1 },
+  { q: "مَلَأٌ کا مطلب کیا ہے؟", opts: ["سردار","قوم","مائیں","زبان"], ans: 0 },
+  { q: "ٱلۡعَرۡشُ کا ترجمہ کیا ہے؟", opts: ["تخت","دل","رن","زمین"], ans: 0 },
+  { q: "عَلِيٌّ سے کیا مراد ہے؟", opts: ["خاکسار","سرکش / مغرور","نیک لوگ","مخلص"], ans: 1 },
+  { q: "أَغۡرَقۡنَا کا مطلب کیا ہے؟", opts: ["ہم نے نجات دی","ہم نے غرق کیا","ہم نے فیصلہ کیا","ہم نے مدد کی"], ans: 1 },
+  { q: "أَجۡمَعِينَ کا ترجمہ کیا ہے؟", opts: ["چند لوگ","سب کے سب","قوم","دشمن"], ans: 1 },
+  { q: "وَقَوۡمٗا کا مطلب کیا ہے؟", opts: ["سردار","قوم","مائیں","زبان"], ans: 1 },
+  { q: "وَيَوۡمَئِذٖ کا ترجمہ کیا ہے؟", opts: ["اس دن","کل","ہفتہ","مہینہ"], ans: 0 },
+  { q: "أَمِينٌ کا مطلب کیا ہے؟", opts: ["قابل اعتماد","دشمن","خاکسار","نیک لوگ"], ans: 0 },
+  { q: "ٱلظُّلَّةُ کا ترجمہ کیا ہے؟", opts: ["زمین","اس سال کا دن / یہ سایہ","تخت","خردل"], ans: 1 },
+  { q: "وَلۡدَانِ کا مطلب کیا ہے؟", opts: ["زبان","رن","دلائل","قوم"], ans: 1 },
+  { q: "لِسَانَةٌ کا ترجمہ کیا ہے؟", opts: ["زبانیں","مائیں","سردار","خردل"], ans: 0 },
+  { q: "لُبٌّ کا مطلب کیا ہے؟", opts: ["دل","تخت","قوم","رن"], ans: 0 },
+  { q: "سَلِيمٌ کا ترجمہ کیا ہے؟", opts: ["محکم / بے عیب","خاکسار","دشمن","نیک لوگ"], ans: 0 },
+  { q: "شَهِيدٌ کا مطلب کیا ہے؟", opts: ["گواہ","دشمن","سردار","خاکسار"], ans: 0 },
+  { q: "يَٰٓأَيُّهَا ٱلنَّبِيُّ إِنَّآ أَرۡسَلۡنَٰكَ شَٰهِدٗا وَمُبَشِّرٗا وَنَذِيرٗا [الاحزاب: 45] کا ترجمہ کیا ہے؟", opts: ["اے نبیؐ ہم نے آپ کو بھیجا ہے گواہ بنا کر، خوشخبری دینے والا اور ڈرانے والا بنا کر","اے نبی! ہم نے آپ کو تخت دیا","اے نبی! ہم نے آپ کو قوم پر حاکم بنایا","اے نبی! ہم نے آپ کو نجات دی"], ans: 0 },
+  { q: "إِنَّ ٱللَّهَ لَعَنَ ٱلۡكَٰفِرِينَ وَأَعَدَّ لَهُمۡ سَعِيرٗا [الاحزاب: 64] کا ترجمہ کیا ہے؟", opts: ["بے شک اللہ نے کافروں پر لعنت کی ہے اور ان کے لیے بھڑکتی آگ تیار کی ہے","بے شک اللہ نے کافروں کو تخت دیا","بے شک اللہ نے کافروں کو نجات دی","بے شک اللہ نے کافروں کو عزت دی"], ans: 0 },
+  { q: "ٱلَّذِينَ كَفَرُواْ لَهُمۡ عَذَابٌ شَدِيدٌ [افرط: 7] کا ترجمہ کیا ہے؟", opts: ["جن لوگوں نے کفر کیا ان کے لیے سخت عذاب ہے","وہ جنہوں نے ایمان لایا ان کے لیے سخت عذاب ہے","وہ جنہوں نے نیکی کی ان کے لیے سخت عذاب ہے","وہ جنہوں نے دعا کی ان کے لیے سخت عذاب ہے"], ans: 0 },
+  { q: "يٓس وَٱلۡقُرۡءَانِ ٱلۡحَكِيمِ [يس: 1-2] کا ترجمہ کیا ہے؟", opts: ["یٰسین، قسم ہے قرآن حکیم کی","یٰسین، قسم ہے سورج کی","یٰسین، قسم ہے چاند کی","یٰسین، قسم ہے تخت کی"], ans: 0 },
+  { q: "لَهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِ [الشوری: 4] کا ترجمہ کیا ہے؟", opts: ["آسمانوں اور زمینوں میں جو کچھ ہے سب اسی کا ہے","اسی کے لیے ہے جو کچھ تخت پر ہے","اسی کے لیے ہے جو کچھ قوم میں ہے","اسی کے لیے ہے جو کچھ دلوں میں ہے"], ans: 0 },
+  { q: "شَاهِدٌ کا مطلب کیا ہے؟", opts: ["گواہی دینے والا","دشمن","نیک لوگ","خاکسار"], ans: 0 },
+  { q: "مُبَشِّرٌ کا ترجمہ کیا ہے؟", opts: ["خوشخبری دینے والا","ڈرانے والا","دشمن","خاکسار"], ans: 0 },
+  { q: "نَذِيرٌ کا مطلب کیا ہے؟", opts: ["خوشخبری دینے والا","تنبیہ کرنے والا","نیک لوگ","خاکسار"], ans: 1 },
+  { q: "سَعِيرٌ کا ترجمہ کیا ہے؟", opts: ["سورج","بھڑکتی آگ","چاند","تخت"], ans: 1 },
+  { q: "شَدِيدٌ کا مطلب کیا ہے؟", opts: ["نرم","بہت سخت","نیک","خاکسار"], ans: 1 },
+  { q: "عِبَادٌ کا ترجمہ کیا ہے؟", opts: ["بندے / غلام","دشمن","قوم","سردار"], ans: 0 },
+  { q: "سَلَامٌ کا مطلب کیا ہے؟", opts: ["سلامتی","دشمن","خاکسار","قوم"], ans: 0 },
+  { q: "إِبۡرَٰهِيمَ کا ترجمہ کیا ہے؟", opts: ["موسیٰ","ابراہیم","یعقوب","عیسیٰ"], ans: 1 },
+  { q: "إِلۡيَاسَ کا مطلب کیا ہے؟", opts: ["یعقوب","الیاس","عیسیٰ","موسیٰ"], ans: 1 },
+  { q: "أَعۡدَآءٌ کا ترجمہ کیا ہے؟", opts: ["دوست","دشمن","قوم","سردار"], ans: 1 },
+  { q: "صُدُورٌ کا مطلب کیا ہے؟", opts: ["سینہ","تخت","قوم","دشمن"], ans: 0 },
+  { q: "ءَابَآءٌ کا ترجمہ کیا ہے؟", opts: ["مائیں","باپ","قوم","دشمن"], ans: 1 },
+  { q: "وَهُوَ کا مطلب کیا ہے؟", opts: ["وہ مرد ایک (واحد)","وہ سب (جمع مذکر)","ہم سب","تم سب"], ans: 0 },
+  { q: "بَارَكۡنَا کا ترجمہ کیا ہے؟", opts: ["ہم نے برکت دی","ہم نے سزا دی","ہم نے نجات دی","ہم نے تخت دیا"], ans: 0 },
+  { q: "مَنَنَّا کا مطلب کیا ہے؟", opts: ["ہم نے احسان کیا","ہم نے سزا دی","ہم نے نجات دی","ہم نے تخت دیا"], ans: 0 },
+  { q: "ٱللَّهُ ٱلَّذِي نَزَّلَ ٱلۡكِتَٰبَ بِٱلۡحَقِّ وَٱلۡمِيزَانَ [الشوری: 17] کا ترجمہ کیا ہے؟", opts: ["اللہ ہی ہے جس نے حق کے ساتھ کتاب اور میزان نازل کی","اللہ ہی ہے جس نے تخت نازل کیا","اللہ ہی ہے جس نے قوم نازل کی","اللہ ہی ہے جس نے زبان نازل کی"], ans: 0 },
+  { q: "جُوع کا ترجمہ کیا ہے؟", opts: ["پیاس","بھوک","بیماری","خوف"], ans: 1 },
+  { q: "مَعۡدُودَٰتٌ کا مطلب کیا ہے؟", opts: ["بے شمار","گنے ہوئے / مقررہ","چھپے ہوئے","پھیلے ہوئے"], ans: 1 },
+  { q: "نَقۡصٌ کا ترجمہ کیا ہے؟", opts: ["اضافہ","کامیابی","کمی / نقصان","برکت"], ans: 2 },
+  { q: "ذُرِّيَّةٌ کا مطلب کیا ہے؟", opts: ["قوم","اولاد / نسل","دوست","دشمن"], ans: 1 },
+  { q: "طَيِّبَٰتٌ کا ترجمہ کیا ہے؟", opts: ["بری چیزیں","پاک و بہترین چیزیں","پرانی چیزیں","سستی چیزیں"], ans: 1 },
+  { q: "أَيَّامٌ کا مطلب کیا ہے؟", opts: ["راتیں","مہینے","دن","سال"], ans: 2 },
+  { q: "مَزار کا ترجمہ کیا ہے؟", opts: ["آواز","شہر","رن","راستہ"], ans: 1 },
+  { q: "إِبۡرَاكٌ کا مطلب کیا ہے؟", opts: ["شام","رات","صبح","دوپہر"], ans: 2 },
+  { q: "هُيَّا إِ کا مفہوم کیا ہے؟", opts: ["سب کو","صرف اسی کو","کسی کو نہیں","اپنے آپ کو"], ans: 1 },
+  { q: "نَدۡلُ کا ترجمہ کیا ہے؟", opts: ["دور","درمیان","سیدھا / درمیان","نیچے"], ans: 2 },
+  { q: "بَهۡ کا مطلب کیا ہے؟", opts: ["لے لو","قطعی ادا کر / دو","روک دو","چھپا دو"], ans: 1 },
+  { q: "عَلِجٌ کا ترجمہ کیا ہے؟", opts: ["بنا دے","توڑ دے","لے آ","چھوڑ دے"], ans: 0 },
+  { q: "لِكُمۡتُ کا مطلب کیا ہے؟", opts: ["تم سنتے ہو","تم بولتے ہو","تم چلتے ہو","تم سوتے ہو"], ans: 1 },
+  { q: "ٱذۡكُر کا ترجمہ کیا ہے؟", opts: ["بھول جاؤ","یاد کرو","سنو","دیکھو"], ans: 1 },
+  { q: "بِحۡسَ کا مطلب کیا ہے؟", opts: ["دعا کرو","تسبیح کرو","دوڑو","ہنسو"], ans: 1 },
+  { q: "تُجِئۡ کا مفہوم کیا ہے؟", opts: ["میں آیا","میں گیا","میں لے کر آیا","میں بیٹھ گیا"], ans: 2 },
+  { q: "وَاْيُقِيمُ کا ترجمہ کیا ہے؟", opts: ["چھوڑ دو","قائم کرو","گرا دو","چھپا دو"], ans: 1 },
+  { q: "وَاتَّقُوا کا مطلب کیا ہے؟", opts: ["خوش ہو جاؤ","ڈرو اور اختیار کرو / تقوی اختیار کرو","بھاگو","بیٹھ جاؤ"], ans: 1 },
+  { q: "وَاْاتُوا کا ترجمہ کیا ہے؟", opts: ["لے لو","دو / ادا کرو","رکھ لو","چھپا لو"], ans: 1 },
+  { q: "تُشۡتُّونَ کا مفہوم کیا ہے؟", opts: ["تم چھوڑ دیے جاؤ گے","تم جمع کیے جاؤ گے","تم بھاگ جاؤ گے","تم سو جاؤ گے"], ans: 1 },
+];
+
+let questions = [...rawQuestions];
+let answers = {};
+let revealed = {};
+let mode = 'all';
+let searchTerm = '';
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('mode' + m.charAt(0).toUpperCase() + m.slice(1)).classList.add('active');
+  renderQuiz();
+}
+
+function filterQuestions() {
+  searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+  renderQuiz();
+}
+
+function getFilteredQuestions() {
+  let list = questions.map((q, i) => ({ ...q, idx: i }));
+
+  if (mode === 'unanswered') list = list.filter(q => answers[q.idx] === undefined && !revealed[q.idx]);
+  else if (mode === 'wrong') list = list.filter(q => answers[q.idx] !== undefined && answers[q.idx] !== q.ans);
+
+  if (searchTerm) {
+    list = list.filter(q =>
+      q.q.toLowerCase().includes(searchTerm) ||
+      q.opts.some(o => o.toLowerCase().includes(searchTerm))
+    );
+  }
+  return list;
+}
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  const noResults = document.getElementById('noResults');
+  const filtered = getFilteredQuestions();
+
+  if (filtered.length === 0) {
+    container.innerHTML = '';
+    noResults.style.display = 'block';
+    return;
+  }
+  noResults.style.display = 'none';
+
+  container.innerHTML = filtered.map((q, fi) => {
+    const idx = q.idx;
+    const userAns = answers[idx];
+    const isRevealed = revealed[idx];
+    const isAnswered = userAns !== undefined;
+    const labels = ['A', 'B', 'C', 'D'];
+
+    const opts = q.opts.map((opt, oi) => {
+      let cls = 'option';
+      if (isAnswered || isRevealed) {
+        cls += ' disabled';
+        if (isRevealed && oi === q.ans) cls += ' show-answer';
+        else if (isAnswered && oi === q.ans) cls += ' correct';
+        else if (isAnswered && oi === userAns && oi !== q.ans) cls += ' wrong';
+      }
+      const onclick = (!isAnswered && !isRevealed) ? `selectAnswer(${idx}, ${oi})` : '';
+      return `<button class="${cls}" ${onclick ? `onclick="${onclick}"` : ''}>
+        <span class="opt-label">${labels[oi]}</span>
+        <span>${opt}</span>
+      </button>`;
+    }).join('');
+
+    let badge = '';
+    if (isAnswered) {
+      if (userAns === q.ans) badge = `<span class="result-badge correct-badge">✓ درست جواب</span>`;
+      else badge = `<span class="result-badge wrong-badge">✗ غلط — درست: ${labels[q.ans]}</span>`;
+    }
+
+    const revealBtn = (!isAnswered && !isRevealed)
+      ? `<button class="reveal-btn" onclick="revealOne(${idx})">جواب دکھائیں</button>`
+      : '';
+
+    return `<div class="mcq-card" style="animation-delay:${Math.min(fi * 0.03, 0.5)}s">
+      <div class="q-header">
+        <span class="q-num">Q${idx + 1}</span>
+        <span class="q-text arabic-text">${q.q}</span>
+      </div>
+      <div class="options">${opts}</div>
+      ${badge}
+      ${revealBtn}
+    </div>`;
+  }).join('');
+
+  updateStats();
+}
+
+function selectAnswer(idx, oi) {
+  if (answers[idx] !== undefined || revealed[idx]) return;
+  answers[idx] = oi;
+  updateStats();
+
+  // Find and update just this card
+  const filtered = getFilteredQuestions();
+  const q = questions[idx];
+  const labels = ['A', 'B', 'C', 'D'];
+  const isCorrect = oi === q.ans;
+
+  const opts = q.opts.map((opt, optI) => {
+    let cls = 'option disabled';
+    if (optI === q.ans) cls += ' correct';
+    else if (optI === oi && optI !== q.ans) cls += ' wrong';
+    return `<button class="${cls}">
+      <span class="opt-label">${labels[optI]}</span>
+      <span>${opt}</span>
+    </button>`;
+  }).join('');
+
+  const badge = isCorrect
+    ? `<span class="result-badge correct-badge">✓ درست جواب</span>`
+    : `<span class="result-badge wrong-badge">✗ غلط — درست: ${labels[q.ans]}</span>`;
+
+  // Rerender to show updated state
+  renderQuiz();
+  showScorePanel();
+}
+
+function revealOne(idx) {
+  revealed[idx] = true;
+  renderQuiz();
+}
+
+function revealAll() {
+  questions.forEach((_, i) => {
+    if (answers[i] === undefined) revealed[i] = true;
+  });
+  renderQuiz();
+}
+
+function resetAll() {
+  answers = {};
+  revealed = {};
+  updateStats();
+  renderQuiz();
+  document.getElementById('scorePanel').style.display = 'none';
+}
+
+function shuffleQuestions() {
+  questions = shuffle([...rawQuestions]);
+  answers = {};
+  revealed = {};
+  updateStats();
+  renderQuiz();
+}
+
+function updateStats() {
+  const total = Object.keys(answers).length;
+  const correct = Object.values(answers).reduce((acc, a, i) => {
+    const key = Object.keys(answers)[i];
+    return acc + (answers[key] === questions[key]?.ans ? 1 : 0);
+  }, 0);
+
+  // Recalculate properly
+  let c = 0, w = 0;
+  for (let k in answers) {
+    if (answers[k] === questions[k].ans) c++;
+    else w++;
+  }
+
+  document.getElementById('answeredCount').textContent = total;
+  document.getElementById('correctCount').textContent = c;
+  document.getElementById('wrongCount').textContent = w;
+
+  const progress = Math.round((total / questions.length) * 100);
+  document.getElementById('progressBar').style.width = progress + '%';
+
+  // Score panel
+  document.getElementById('spTotal').textContent = total;
+  document.getElementById('spCorrect').textContent = c;
+  document.getElementById('spWrong').textContent = w;
+
+  // Final score display
+  if (total > 0) {
+    document.getElementById('finalScore').textContent = `${c} / ${total}`;
+    document.getElementById('resultsSummary').classList.add('show');
+  } else {
+    document.getElementById('resultsSummary').classList.remove('show');
+  }
+}
+
+function showScorePanel() {
+  const total = Object.keys(answers).length;
+  if (total > 0) {
+    document.getElementById('scorePanel').style.display = 'flex';
+  }
+}
+
+// Init
+renderQuiz();
+</script>
+</body>
+</html>
